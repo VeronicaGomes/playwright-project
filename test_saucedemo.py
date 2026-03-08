@@ -51,4 +51,34 @@ def test_remove_from_cart(page: Page):
     # check cart badge is gone
     assert page.locator(".shopping_cart_badge").count() == 0
 
+def test_sort_products(page: Page):
+    page.goto("https://www.saucedemo.com/")
+    page.fill("#user-name", "standard_user")
+    page.fill("#password", "secret_sauce")
+    page.click("#login-button")
+    # sort by price low to high
+    page.select_option(".product_sort_container", "lohi")
+    # get first product price
+    first_price = page.locator(".inventory_item_price").first.text_content()
+    assert first_price == "$7.99"
 
+def test_checkout_flow(page: Page):
+    page.goto("https://www.saucedemo.com/")
+    page.fill("#user-name", "standard_user")
+    page.fill("#password", "secret_sauce")
+    page.click("#login-button")
+    # add a product to cart
+    page.locator(".btn_inventory").first.click()
+    # go to cart
+    page.click(".shopping_cart_link")
+    assert page.url == "https://www.saucedemo.com/cart.html"
+    # proceed to checkout
+    page.click("[data-test='checkout']")
+    assert page.url == "https://www.saucedemo.com/checkout-step-one.html"
+    # fill in checkout info
+    page.fill("#first-name", "John")
+    page.fill("#last-name", "Doe")
+    page.fill("#postal-code", "12345")
+    page.click("[data-test='continue']")
+    assert page.url == "https://www.saucedemo.com/checkout-step-two.html"
+    
